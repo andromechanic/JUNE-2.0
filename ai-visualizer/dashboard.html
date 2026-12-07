@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>June — Control Studio & Persistent Memory</title>
+  <title>JUNE — Real-Time Robot Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -11,26 +11,22 @@
     :root {
       --bg: #0b0f17;
       --bg-surface: #111827;
-      --bg-card: rgba(22, 30, 46, 0.7);
-      --bg-card-hover: rgba(30, 41, 59, 0.8);
+      --bg-card: rgba(22, 30, 46, 0.72);
       --border: rgba(255, 255, 255, 0.08);
       --border-accent: rgba(0, 240, 255, 0.3);
       --cyan: #00f0ff;
-      --cyan-dim: rgba(0, 240, 255, 0.15);
-      --cyan-glow: rgba(0, 240, 255, 0.4);
+      --cyan-dim: rgba(0, 240, 255, 0.14);
+      --cyan-glow: rgba(0, 240, 255, 0.35);
       --purple: #a855f7;
       --green: #10b981;
+      --amber: #f59e0b;
       --red: #ef4444;
       --text: #f3f4f6;
       --text-muted: #9ca3af;
       --text-dim: #6b7280;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       background: var(--bg);
@@ -39,502 +35,214 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      background-image: 
+      background-image:
         radial-gradient(ellipse 80% 50% at 50% -20%, rgba(0, 240, 255, 0.07), transparent),
         radial-gradient(circle at 90% 80%, rgba(168, 85, 247, 0.05), transparent);
       background-attachment: fixed;
     }
 
     header {
-      padding: 1rem 2rem;
+      padding: 0.9rem 1.75rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 1rem;
       border-bottom: 1px solid var(--border);
-      background: rgba(11, 15, 23, 0.85);
+      background: rgba(11, 15, 23, 0.88);
       backdrop-filter: blur(12px);
       position: sticky;
       top: 0;
       z-index: 50;
+      flex-wrap: wrap;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.85rem;
-    }
-
+    .brand { display: flex; align-items: center; gap: 0.85rem; }
     .brand-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
+      width: 36px; height: 36px; border-radius: 10px;
       background: linear-gradient(135deg, #00f0ff, #3b82f6);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      color: #050b14;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; color: #050b14;
       box-shadow: 0 0 20px var(--cyan-glow);
     }
-
-    .brand-title {
-      font-size: 1.15rem;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .brand-subtitle {
-      font-size: 0.8rem;
-      color: var(--text-dim);
-    }
+    .brand-title { font-size: 1.1rem; font-weight: 700; letter-spacing: 0.05em; display: flex; align-items: center; gap: 0.5rem; }
+    .brand-subtitle { font-size: 0.78rem; color: var(--text-dim); }
 
     .nav-tabs {
-      display: flex;
-      gap: 0.5rem;
+      display: flex; gap: 0.4rem;
       background: rgba(255, 255, 255, 0.04);
-      padding: 0.3rem;
-      border-radius: 10px;
+      padding: 0.3rem; border-radius: 10px;
       border: 1px solid var(--border);
+      flex-wrap: wrap;
     }
-
     .tab-btn {
-      padding: 0.5rem 1.1rem;
-      border-radius: 7px;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 0.85rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
+      padding: 0.45rem 0.95rem; border-radius: 7px; border: none;
+      background: transparent; color: var(--text-muted);
+      font-size: 0.82rem; font-weight: 500; cursor: pointer;
+      transition: all 0.2s ease; display: flex; align-items: center; gap: 0.4rem;
     }
+    .tab-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+    .tab-btn.active { background: var(--cyan-dim); color: var(--cyan); box-shadow: 0 0 12px rgba(0, 240, 255, 0.18); }
 
-    .tab-btn:hover {
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.05);
-    }
-
-    .tab-btn.active {
-      background: var(--cyan-dim);
-      color: var(--cyan);
-      box-shadow: 0 0 12px rgba(0, 240, 255, 0.2);
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
+    .header-actions { display: flex; align-items: center; gap: 0.65rem; }
 
     .btn {
-      padding: 0.5rem 1rem;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      border: 1px solid transparent;
-      transition: all 0.2s;
-      text-decoration: none;
+      padding: 0.5rem 0.95rem; border-radius: 8px;
+      font-size: 0.82rem; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      border: 1px solid transparent; transition: all 0.2s; text-decoration: none;
     }
-
-    .btn-cyan {
-      background: var(--cyan);
-      color: #070d19;
-      box-shadow: 0 0 16px var(--cyan-glow);
-    }
-
-    .btn-cyan:hover {
-      filter: brightness(1.1);
-      box-shadow: 0 0 24px var(--cyan);
-    }
-
-    .btn-outline {
-      background: rgba(255, 255, 255, 0.04);
-      border-color: var(--border);
-      color: var(--text);
-    }
-
-    .btn-outline:hover {
-      background: rgba(255, 255, 255, 0.08);
-      border-color: var(--cyan);
-      color: var(--cyan);
-    }
-
-    main {
-      flex: 1;
-      padding: 2rem;
-      max-width: 1400px;
-      margin: 0 auto;
-      width: 100%;
-    }
-
-    .tab-content {
-      display: none;
-      animation: fadeIn 0.25s ease forwards;
-    }
-
-    .tab-content.active {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Studio / Memory Layout */
-    .memory-layout {
-      display: grid;
-      grid-template-columns: 280px 1fr;
-      gap: 1.5rem;
-      height: calc(100vh - 170px);
-      min-height: 600px;
-    }
-
-    .sidebar-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.25rem;
-      display: flex;
-      flex-direction: column;
-      backdrop-filter: blur(16px);
-    }
-
-    .sidebar-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1rem;
-      padding-bottom: 0.75rem;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .sidebar-header h3 {
-      font-size: 0.95rem;
-      font-weight: 600;
-      letter-spacing: 0.03em;
-    }
-
-    .file-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.4rem;
-      overflow-y: auto;
-      flex: 1;
-    }
-
-    .file-item {
-      padding: 0.65rem 0.85rem;
-      border-radius: 8px;
-      border: 1px solid transparent;
-      background: rgba(255, 255, 255, 0.02);
-      color: var(--text-muted);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.85rem;
-      transition: all 0.15s;
-    }
-
-    .file-item:hover {
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text);
-    }
-
-    .file-item.active {
-      background: var(--cyan-dim);
-      border-color: var(--border-accent);
-      color: var(--cyan);
-      font-weight: 600;
-    }
+    .btn-cyan { background: var(--cyan); color: #070d19; box-shadow: 0 0 16px var(--cyan-glow); }
+    .btn-cyan:hover { filter: brightness(1.08); box-shadow: 0 0 24px var(--cyan); }
+    .btn-outline { background: rgba(255, 255, 255, 0.04); border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { background: rgba(255, 255, 255, 0.08); border-color: var(--cyan); color: var(--cyan); }
+    .btn-danger { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
 
     .badge {
-      font-size: 0.7rem;
-      padding: 0.15rem 0.45rem;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text-dim);
-      font-weight: 500;
+      padding: 0.15rem 0.48rem; border-radius: 4px; font-size: 0.68rem;
+      font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+      background: rgba(255, 255, 255, 0.08); color: var(--text-muted);
+    }
+    .badge-cyan { background: rgba(0, 240, 255, 0.15); color: var(--cyan); }
+    .badge-green { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+    .badge-amber { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .badge-purple { background: rgba(168, 85, 247, 0.18); color: #c084fc; }
+
+    #envBanner {
+      display: none; padding: 0.55rem 1.75rem;
+      background: rgba(245, 158, 11, 0.1); border-bottom: 1px solid rgba(245, 158, 11, 0.3);
+      color: #fde68a; font-size: 0.8rem; text-align: center;
     }
 
-    .badge-cyan {
-      background: var(--cyan-dim);
-      color: var(--cyan);
+    main { flex: 1; padding: 1.5rem 1.75rem; max-width: 1400px; margin: 0 auto; width: 100%; }
+    .tab-content { display: none; animation: fadeIn 0.2s ease forwards; }
+    .tab-content.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Vault / Memory */
+    .memory-layout { display: grid; grid-template-columns: 280px 1fr; gap: 1.25rem; height: calc(100vh - 165px); min-height: 540px; }
+    .sidebar-card, .card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 1.25rem; backdrop-filter: blur(16px);
     }
+    .sidebar-card { display: flex; flex-direction: column; }
+    .sidebar-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 0.9rem; padding-bottom: 0.7rem; border-bottom: 1px solid var(--border);
+    }
+    .file-list { display: flex; flex-direction: column; gap: 0.4rem; overflow-y: auto; flex: 1; }
+    .file-item {
+      padding: 0.6rem 0.75rem; border-radius: 8px; border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.02); color: var(--text-muted);
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+      gap: 0.4rem; font-size: 0.82rem; transition: all 0.15s;
+    }
+    .file-item:hover { background: rgba(255, 255, 255, 0.05); color: var(--text); }
+    .file-item.active { background: var(--cyan-dim); border-color: var(--border-accent); color: var(--cyan); }
+    .del-note-btn {
+      background: transparent; border: none; color: var(--text-dim); cursor: pointer;
+      font-size: 0.95rem; line-height: 1; padding: 0 0.25rem;
+    }
+    .del-note-btn:hover { color: var(--red); }
 
     .editor-container {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      backdrop-filter: blur(16px);
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
+      display: flex; flex-direction: column; overflow: hidden; backdrop-filter: blur(16px);
     }
-
     .editor-toolbar {
-      padding: 0.85rem 1.25rem;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: rgba(0, 0, 0, 0.2);
+      padding: 0.7rem 1.15rem; background: rgba(0, 0, 0, 0.22);
+      border-bottom: 1px solid var(--border); display: flex;
+      justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;
     }
-
-    .file-info {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .file-title {
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .editor-workspace {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      flex: 1;
-      overflow: hidden;
-    }
-
-    .editor-pane {
-      display: flex;
-      flex-direction: column;
-      border-right: 1px solid var(--border);
-    }
-
+    .editor-workspace { flex: 1; display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; }
+    .editor-pane { display: flex; flex-direction: column; height: 100%; border-right: 1px solid var(--border); }
     .pane-header {
-      padding: 0.4rem 1rem;
-      background: rgba(0, 0, 0, 0.15);
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-dim);
+      padding: 0.45rem 1rem; font-size: 0.72rem; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--text-dim); background: rgba(0, 0, 0, 0.16);
       border-bottom: 1px solid var(--border);
     }
-
     textarea#markdownInput {
-      flex: 1;
-      background: transparent;
-      border: none;
-      padding: 1.25rem;
-      color: #e5e7eb;
-      font-family: 'Fira Code', monospace;
-      font-size: 0.88rem;
-      line-height: 1.6;
-      resize: none;
-      outline: none;
+      flex: 1; width: 100%; background: transparent; border: none; color: #e2e8f0;
+      padding: 1.1rem; font-family: 'Fira Code', monospace; font-size: 0.88rem;
+      line-height: 1.65; resize: none; outline: none;
     }
+    .preview-pane { flex: 1; padding: 1.1rem 1.35rem; overflow-y: auto; line-height: 1.65; font-size: 0.92rem; color: #cbd5e1; }
+    .preview-pane h1, .preview-pane h2, .preview-pane h3 { color: var(--text); margin: 0.85em 0 0.4em; font-weight: 600; }
+    .preview-pane h1 { font-size: 1.3rem; border-bottom: 1px solid var(--border); padding-bottom: 0.25rem; }
+    .preview-pane h2 { font-size: 1.1rem; color: var(--cyan); }
+    .preview-pane li { margin-left: 1.3rem; margin-bottom: 0.25rem; }
+    .preview-pane code { background: rgba(255, 255, 255, 0.08); padding: 0.1rem 0.35rem; border-radius: 4px; font-family: 'Fira Code', monospace; font-size: 0.82rem; color: var(--cyan); }
 
-    .preview-pane {
-      padding: 1.25rem;
-      overflow-y: auto;
-      font-size: 0.95rem;
-      line-height: 1.7;
-      color: #d1d5db;
+    /* Grids & Forms */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 1.25rem; }
+    .section-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.25rem; gap: 1rem; flex-wrap: wrap; }
+    .section-head h2 { font-size: 1.25rem; font-weight: 700; }
+    .section-head p { color: var(--text-muted); font-size: 0.85rem; margin-top: 0.2rem; }
+    .card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.9rem; display: flex; align-items: center; justify-content: space-between; }
+
+    .form-group { margin-bottom: 0.9rem; }
+    .form-group label { display: block; font-size: 0.75rem; font-weight: 500; color: var(--text-muted); margin-bottom: 0.3rem; }
+    .form-control, select.form-control {
+      width: 100%; background: rgba(7, 11, 20, 0.78); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.55rem 0.75rem; color: var(--text);
+      font-family: 'Fira Code', monospace; font-size: 0.83rem; outline: none; transition: border-color 0.2s;
     }
-
-    .preview-pane h1, .preview-pane h2, .preview-pane h3 {
-      color: #fff;
-      margin-top: 1.25rem;
-      margin-bottom: 0.6rem;
+    .form-control:focus { border-color: var(--cyan); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.55rem 0; border-top: 1px solid rgba(255,255,255,0.05); font-size: 0.84rem;
     }
+    .toggle-row input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--cyan); cursor: pointer; }
 
-    .preview-pane h1:first-child { margin-top: 0; }
-    .preview-pane h1 { font-size: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; }
-    .preview-pane h2 { font-size: 1.25rem; color: var(--cyan); }
-    .preview-pane h3 { font-size: 1.05rem; }
-    .preview-pane p { margin-bottom: 0.85rem; }
-    .preview-pane ul { margin-left: 1.25rem; margin-bottom: 0.85rem; }
-    .preview-pane li { margin-bottom: 0.35rem; }
-    .preview-pane code {
-      background: rgba(255, 255, 255, 0.08);
-      padding: 0.2rem 0.4rem;
-      border-radius: 4px;
-      font-family: 'Fira Code', monospace;
-      font-size: 0.82rem;
-      color: var(--cyan);
-    }
-
-    /* Providers Layout */
-    .providers-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 1.5rem;
-      margin-top: 1rem;
-    }
-
-    .provider-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.5rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-      transition: all 0.2s;
-      position: relative;
-    }
-
-    .provider-card:hover {
-      border-color: rgba(255, 255, 255, 0.15);
-      background: var(--bg-card-hover);
-    }
-
-    .provider-card.active-provider {
-      border-color: var(--cyan);
-      box-shadow: 0 0 24px rgba(0, 240, 255, 0.15);
-    }
-
-    .provider-card.active-provider::before {
-      content: "ACTIVE BRAIN";
-      position: absolute;
-      top: -10px;
-      right: 18px;
-      background: var(--cyan);
-      color: #070d19;
-      font-size: 0.65rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      padding: 0.15rem 0.5rem;
-      border-radius: 4px;
-    }
-
-    .provider-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .provider-title {
-      font-size: 1.1rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 0.4rem;
-    }
-
-    .form-group label {
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--text-dim);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .form-control {
-      background: rgba(0, 0, 0, 0.35);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 0.6rem 0.8rem;
-      color: var(--text);
-      font-size: 0.85rem;
-      font-family: 'Fira Code', monospace;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    .form-control:focus {
-      border-color: var(--cyan);
-      box-shadow: 0 0 8px rgba(0, 240, 255, 0.2);
-    }
-
-    .card-footer {
-      margin-top: auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--border);
-    }
-
-    /* Face Switcher Grid */
-    .faces-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 1.25rem;
-      margin-top: 1.25rem;
-    }
-
+    /* Faces + Test Chat */
+    .faces-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.15rem; }
     .face-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.25rem;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 0.75rem;
-      text-decoration: none;
-      color: var(--text);
-      transition: all 0.2s;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 1.35rem; display: flex; flex-direction: column; gap: 0.6rem;
+      text-decoration: none; color: var(--text); transition: all 0.2s;
     }
-
-    .face-card:hover {
-      border-color: var(--cyan);
-      transform: translateY(-3px);
-      box-shadow: 0 8px 24px rgba(0, 240, 255, 0.12);
-    }
-
+    .face-card:hover { border-color: var(--cyan); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0, 240, 255, 0.12); }
+    .face-card.is-default { border-color: var(--border-accent); }
     .face-preview-icon {
-      width: 54px;
-      height: 54px;
-      border-radius: 12px;
-      background: rgba(0, 240, 255, 0.08);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.8rem;
-      border: 1px solid var(--border);
+      width: 48px; height: 48px; border-radius: 10px; background: rgba(0, 240, 255, 0.08);
+      display: flex; align-items: center; justify-content: center; font-size: 1.5rem; border: 1px solid var(--border);
     }
 
-    /* Toast notification */
+    .chat-box {
+      margin-top: 1.5rem; background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.25rem;
+    }
+    .chat-log {
+      height: 210px; overflow-y: auto; background: rgba(0,0,0,0.28); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.85rem; font-size: 0.85rem; line-height: 1.55; margin-bottom: 0.75rem;
+    }
+    .chat-msg { margin-bottom: 0.55rem; }
+    .chat-msg b { color: var(--cyan); }
+    .chat-msg.user b { color: #a78bfa; }
+
+    /* Auth Modal */
+    #authGate {
+      position: fixed; inset: 0; background: rgba(5, 8, 15, 0.92); backdrop-filter: blur(12px);
+      z-index: 200; display: none; align-items: center; justify-content: center; padding: 1.5rem;
+    }
+    #authGate.show { display: flex; }
+    .auth-card {
+      width: 100%; max-width: 380px; background: #111827; border: 1px solid var(--border-accent);
+      border-radius: 14px; padding: 1.75rem; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    }
+
     #toast {
-      position: fixed;
-      bottom: 2rem;
-      right: 2rem;
-      background: #1e293b;
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 0.75rem 1.25rem;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(10px);
-      transition: all 0.25s ease;
-      z-index: 100;
+      position: fixed; bottom: 1.5rem; right: 1.5rem; background: #1e293b; color: var(--text);
+      border: 1px solid var(--border); padding: 0.7rem 1.15rem; border-radius: 8px; font-size: 0.83rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); opacity: 0; pointer-events: none;
+      transform: translateY(10px); transition: all 0.25s ease; z-index: 300;
     }
+    #toast.show { opacity: 1; transform: translateY(0); }
 
-    #toast.show {
-      opacity: 1;
-      transform: translateY(0);
-      pointer-events: auto;
+    @media (max-width: 900px) {
+      .memory-layout { grid-template-columns: 1fr; height: auto; }
+      .editor-workspace { grid-template-columns: 1fr; min-height: 420px; }
     }
   </style>
 </head>
@@ -544,59 +252,61 @@
     <div class="brand">
       <div class="brand-icon">J</div>
       <div>
-        <div class="brand-title">JUNE <span class="badge badge-cyan">STUDIO</span></div>
-        <div class="brand-subtitle">Control Center & Persistent Memory</div>
+        <div class="brand-title">JUNE <span class="badge badge-cyan">STUDIO</span> <span id="versionBadge" class="badge">v1</span></div>
+        <div class="brand-subtitle">Real-Time Company Robot Console & Knowledge Vault</div>
       </div>
     </div>
 
     <div class="nav-tabs">
-      <button class="tab-btn active" onclick="switchTab('memory')">🧠 Persistent Memory</button>
-      <button class="tab-btn" onclick="switchTab('providers')">⚡ LLM Providers & Keys</button>
-      <button class="tab-btn" onclick="switchTab('faces')">🎭 Visualizer Faces</button>
+      <button class="tab-btn active" data-tab="memory" onclick="switchTab('memory')">Identity & Memory</button>
+      <button class="tab-btn" data-tab="robot" onclick="switchTab('robot')">Robot & Voice</button>
+      <button class="tab-btn" data-tab="brain" onclick="switchTab('brain')">DeepSeek Brain</button>
+      <button class="tab-btn" data-tab="faces" onclick="switchTab('faces')">Faces & Sandbox</button>
     </div>
 
     <div class="header-actions">
-      <a href="/faces/board/" class="btn btn-outline" target="_blank">Open Face ↗</a>
-      <button class="btn btn-cyan" onclick="saveActiveContext()">Save Changes</button>
+      <a id="launchRobotBtn" href="/faces/board/" class="btn btn-outline" target="_blank">Launch Robot</a>
+      <button class="btn btn-cyan" onclick="saveActiveContext()">Save & Push Live</button>
+      <button id="logoutBtn" class="btn btn-outline" style="display:none;" onclick="logoutStudio()">Lock</button>
     </div>
   </header>
 
+  <div id="envBanner"></div>
+
   <main>
-    <!-- TAB 1: PERSISTENT MEMORY -->
+    <!-- TAB 1: IDENTITY & MEMORY -->
     <div id="tab-memory" class="tab-content active">
       <div class="memory-layout">
         <div class="sidebar-card">
           <div class="sidebar-header">
-            <h3>Memory Vault</h3>
+            <h3>Robot Prompt & Vault</h3>
             <button class="btn btn-outline" style="padding: 0.25rem 0.6rem; font-size: 0.75rem;" onclick="createNewNote()">+ Note</button>
           </div>
-          <div class="file-list" id="fileList">
-            <!-- Rendered by JS -->
-          </div>
-          <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border); font-size: 0.75rem; color: var(--text-dim);">
-            Active memories are automatically loaded into June's working prompt.
+          <div class="file-list" id="fileList"></div>
+          <div style="margin-top: 0.9rem; padding-top: 0.7rem; border-top: 1px solid var(--border); font-size: 0.75rem; color: var(--text-dim);">
+            Changes to <code>AGENTS.md</code> and memory notes take effect immediately on the robot's next spoken turn.
           </div>
         </div>
 
         <div class="editor-container">
           <div class="editor-toolbar">
-            <div class="file-info">
-              <span class="file-title" id="currentFileName">MEMORY.md</span>
-              <span class="badge badge-cyan" id="currentFileBadge">Core Memory</span>
+            <div style="display:flex;align-items:center;gap:0.6rem;">
+              <span style="font-family:'Fira Code',monospace;font-weight:600;font-size:0.9rem;" id="currentFileName">AGENTS.md</span>
+              <span class="badge badge-cyan" id="currentFileBadge">Identity</span>
             </div>
             <div style="display: flex; gap: 0.5rem;">
-              <button class="btn btn-outline" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;" onclick="insertTemplate()">Insert Section</button>
-              <button class="btn btn-cyan" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;" onclick="saveCurrentMemory()">Save Memory</button>
+              <button class="btn btn-outline" style="font-size: 0.78rem; padding: 0.38rem 0.75rem;" onclick="insertTemplate()">Insert Section</button>
+              <button class="btn btn-cyan" style="font-size: 0.78rem; padding: 0.38rem 0.85rem;" onclick="saveCurrentMemory()">Save Live</button>
             </div>
           </div>
 
           <div class="editor-workspace">
             <div class="editor-pane">
-              <div class="pane-header">Markdown Editor (Raw)</div>
-              <textarea id="markdownInput" spellcheck="false" placeholder="Enter persistent memories, facts, preferences..."></textarea>
+              <div class="pane-header">Markdown Source</div>
+              <textarea id="markdownInput" spellcheck="false" placeholder="Edit robot identity, company guidelines, or notes..."></textarea>
             </div>
             <div class="editor-pane" style="border-right: none;">
-              <div class="pane-header">Live Formatted Preview</div>
+              <div class="pane-header">Formatted Preview</div>
               <div class="preview-pane" id="markdownPreview"></div>
             </div>
           </div>
@@ -604,93 +314,319 @@
       </div>
     </div>
 
-    <!-- TAB 2: LLM PROVIDERS -->
-    <div id="tab-providers" class="tab-content">
-      <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem;">
+    <!-- TAB 2: ROBOT & VOICE -->
+    <div id="tab-robot" class="tab-content">
+      <div class="section-head">
         <div>
-          <h2 style="font-size: 1.35rem; font-weight: 700;">LLM Brain Endpoints</h2>
-          <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.25rem;">
-            Configure local Ollama or DeepSeek with your personal API key.
-          </p>
+          <h2>Real-Time Robot & Voice Tuning</h2>
+          <p>Active kiosk screens pick up these changes automatically within seconds — no restart or refresh required.</p>
         </div>
-        <button class="btn btn-cyan" onclick="saveProviderSettings()">Apply & Save Providers</button>
+        <button class="btn btn-cyan" onclick="saveSettings()">Apply & Push Live</button>
       </div>
 
-      <div class="providers-grid" id="providersGrid">
-        <!-- Rendered by JS -->
+      <div class="grid-2">
+        <div class="card">
+          <h3>Display & Visualizer</h3>
+          <div class="row-2">
+            <div class="form-group">
+              <label>Robot Display Name</label>
+              <input class="form-control" id="cfg_name" value="JUNE">
+            </div>
+            <div class="form-group">
+              <label>Badge / Company Label</label>
+              <input class="form-control" id="cfg_badge" placeholder="WEGUIDE">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Active Face Theme</label>
+            <select class="form-control" id="cfg_face">
+              <option value="board">Circuit Board (board)</option>
+              <option value="neural">Neural Core (neural)</option>
+              <option value="radial">Radial Pulse (radial)</option>
+              <option value="rain">Face in the Code (rain)</option>
+            </select>
+          </div>
+          <div class="toggle-row">
+            <span>Thinking Ambient Sound</span>
+            <input type="checkbox" id="cfg_thinkingSound">
+          </div>
+          <div class="toggle-row">
+            <span>On-Screen Subtitles</span>
+            <input type="checkbox" id="cfg_subtitles">
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Voice Output (In-Browser TTS)</h3>
+          <div class="row-2">
+            <div class="form-group">
+              <label>TTS Engine</label>
+              <select class="form-control" id="cfg_ttsEngine">
+                <option value="kokoro">Kokoro WebGPU/WASM (Offline Cached)</option>
+                <option value="webspeech">Browser Web Speech (Instant Fallback)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Kokoro Voice</label>
+              <select class="form-control" id="cfg_kokoroVoice">
+                <option value="bm_lewis">bm_lewis (British Male)</option>
+                <option value="bm_george">bm_george (British Male 2)</option>
+                <option value="bf_emma">bf_emma (British Female)</option>
+                <option value="bf_isabella">bf_isabella (British Female 2)</option>
+                <option value="af_heart">af_heart (American Female)</option>
+                <option value="af_bella">af_bella (American Female 2)</option>
+                <option value="af_nova">af_nova (American Female 3)</option>
+                <option value="am_adam">am_adam (American Male)</option>
+                <option value="am_michael">am_michael (American Male 2)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Speech Speed (<span id="speedVal">1.0</span>x)</label>
+            <input type="range" id="cfg_speed" min="0.7" max="1.5" step="0.05" value="1.0" style="width:100%;accent-color:var(--cyan);" oninput="document.getElementById('speedVal').innerText=this.value">
+          </div>
+          <button class="btn btn-outline" style="font-size:0.78rem;" onclick="previewVoice()">Test Browser Voice</button>
+        </div>
+
+        <div class="card">
+          <h3>Microphone & Triggers</h3>
+          <div class="row-2">
+            <div class="form-group">
+              <label>Default Mic Mode</label>
+              <select class="form-control" id="cfg_micMode">
+                <option value="ptt">Push-to-Talk (Hold key / button)</option>
+                <option value="open">Hands-Free (Auto VAD)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>PTT Key (Desktop KeyboardEvent.code)</label>
+              <select class="form-control" id="cfg_pttKey">
+                <option value="ControlLeft">Left Ctrl (ControlLeft)</option>
+                <option value="ControlRight">Right Ctrl (ControlRight)</option>
+                <option value="ShiftLeft">Left Shift (ShiftLeft)</option>
+                <option value="Space">Spacebar (Space)</option>
+                <option value="KeyV">V Key (KeyV)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Speech-to-Text (STT) Engine</label>
+            <select class="form-control" id="cfg_sttEngine">
+              <option value="webspeech">Browser Web Speech API (Chrome/Edge, $0)</option>
+              <option value="groq">Groq Whisper Turbo (/api/stt)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Greetings & Spoken Discipline</h3>
+          <div class="form-group">
+            <label>Greeting (Push-to-Talk)</label>
+            <input class="form-control" id="cfg_greeting">
+          </div>
+          <div class="form-group">
+            <label>Greeting (Hands-Free)</label>
+            <input class="form-control" id="cfg_greetingOpenMic">
+          </div>
+          <div class="form-group">
+            <label>Extra Spoken Rules (Appended to System Discipline)</label>
+            <input class="form-control" id="cfg_disciplineAppend" placeholder="e.g. Always greet visitors on behalf of WeGuide.">
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- TAB 3: FACES -->
-    <div id="tab-faces" class="tab-content">
-      <div style="margin-bottom: 1.5rem;">
-        <h2 style="font-size: 1.35rem; font-weight: 700;">June's Visualizer Faces</h2>
-        <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.25rem;">
-          Pick your preferred living visualizer face. Each reacts to June's state (idle, listening, thinking, speaking) in real-time.
-        </p>
+    <!-- TAB 3: DEEPSEEK BRAIN -->
+    <div id="tab-brain" class="tab-content">
+      <div class="section-head">
+        <div>
+          <h2>DeepSeek Cloud Brain</h2>
+          <p>API keys stay strictly inside Vercel Environment Variables and are never exposed to the browser.</p>
+        </div>
+        <button class="btn btn-cyan" onclick="saveSettings()">Apply & Push Live</button>
       </div>
 
-      <div class="faces-grid">
-        <a href="/faces/board/" class="face-card" target="_blank">
-          <div class="face-preview-icon">🔳</div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>
+            DeepSeek API Configuration
+            <span id="dsEnvBadge" class="badge">Checking...</span>
+          </h3>
+          <div class="row-2">
+            <div class="form-group">
+              <label>Fast / Default Model</label>
+              <input class="form-control" id="cfg_model" value="deepseek-chat">
+            </div>
+            <div class="form-group">
+              <label>Deep / Reasoning Model</label>
+              <input class="form-control" id="cfg_deepModel" value="deepseek-reasoner">
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="form-group">
+              <label>Temperature (0.0 – 1.5)</label>
+              <input class="form-control" type="number" step="0.1" min="0" max="1.5" id="cfg_temperature" value="0.7">
+            </div>
+            <div class="form-group">
+              <label>Max Output Tokens</label>
+              <input class="form-control" type="number" step="64" min="64" max="4096" id="cfg_maxTokens" value="512">
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.75rem;margin-top:0.4rem;">
+            <button class="btn btn-outline" onclick="testDeepSeek()">Test DeepSeek Ping</button>
+            <span id="dsPingStatus" style="font-size:0.8rem;color:var(--text-muted);"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>
+            Autonomous Tools & Context Scaling
+            <span id="storeModeBadge" class="badge">Store</span>
+          </h3>
+          <div class="form-group">
+            <label>Auto-Compact After N Turns</label>
+            <input class="form-control" type="number" min="4" max="50" id="cfg_autoCompactTurns" value="16">
+          </div>
+          <div class="toggle-row">
+            <span>Enable Live Web Search Tool (DuckDuckGo)</span>
+            <input type="checkbox" id="cfg_enableWebSearch">
+          </div>
+          <div class="toggle-row">
+            <span>Allow Robot to Write Memory Notes (Off recommended for public kiosks)</span>
+            <input type="checkbox" id="cfg_enableMemoryTools">
+          </div>
+          <div style="margin-top:0.8rem;font-size:0.76rem;color:var(--text-dim);line-height:1.5;">
+            Env Status: <span id="envChecklist">Loading...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: FACES & SANDBOX -->
+    <div id="tab-faces" class="tab-content">
+      <div class="section-head">
+        <div>
+          <h2>Visualizer Faces & Live Prompt Test</h2>
+          <p>Open any face in Chrome/Edge to run the interactive desktop voice terminal, or test replies below.</p>
+        </div>
+      </div>
+
+      <div class="faces-grid" id="facesGrid">
+        <a href="/faces/board/" class="face-card" data-face="board" target="_blank">
+          <div class="face-preview-icon">PCB</div>
           <h3 style="font-weight: 600;">Circuit Board</h3>
-          <p style="font-size: 0.82rem; color: var(--text-muted);">The flagship sci-fi circuit terminal with VU audio meters.</p>
+          <p style="font-size: 0.8rem; color: var(--text-muted);">Flagship PCB visualizer with traces and VU meters.</p>
         </a>
-
-        <a href="/faces/neural/" class="face-card" target="_blank">
-          <div class="face-preview-icon">🕸️</div>
+        <a href="/faces/neural/" class="face-card" data-face="neural" target="_blank">
+          <div class="face-preview-icon">NET</div>
           <h3 style="font-weight: 600;">Neural Core</h3>
-          <p style="font-size: 0.82rem; color: var(--text-muted);">Complex particle graph that pulses with cognitive thoughts.</p>
+          <p style="font-size: 0.8rem; color: var(--text-muted);">Constellation particle brain with traveling pulses.</p>
         </a>
-
-        <a href="/faces/radial/" class="face-card" target="_blank">
-          <div class="face-preview-icon">🌀</div>
+        <a href="/faces/radial/" class="face-card" data-face="radial" target="_blank">
+          <div class="face-preview-icon">ORB</div>
           <h3 style="font-weight: 600;">Radial Pulse</h3>
-          <p style="font-size: 0.82rem; color: var(--text-muted);">Minimal, luminous circular reactor waveform.</p>
+          <p style="font-size: 0.8rem; color: var(--text-muted);">80-bar starburst reactor synced at 60fps.</p>
         </a>
-
-        <a href="/faces/rain/" class="face-card" target="_blank">
-          <div class="face-preview-icon">🌧️</div>
+        <a href="/faces/rain/" class="face-card" data-face="rain" target="_blank">
+          <div class="face-preview-icon">MAT</div>
           <h3 style="font-weight: 600;">Digital Rain</h3>
-          <p style="font-size: 0.82rem; color: var(--text-muted);">Retro matrix code rain that reveals June's face during speech.</p>
+          <p style="font-size: 0.8rem; color: var(--text-muted);">Matrix glyphs that surface a face while speaking.</p>
         </a>
+      </div>
+
+      <div class="chat-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+          <h3 style="margin:0;">Quick Prompt Simulator (Uses Live Vault + DeepSeek)</h3>
+          <button class="btn btn-outline" style="font-size:0.75rem;padding:0.3rem 0.65rem;" onclick="clearSimChat()">Clear</button>
+        </div>
+        <div class="chat-log" id="simLog"></div>
+        <form onsubmit="sendSimChat(event)" style="display:flex;gap:0.6rem;">
+          <input class="form-control" id="simInput" placeholder="Ask June something to verify current AGENTS.md & memory..." autocomplete="off">
+          <button type="submit" class="btn btn-cyan">Send</button>
+        </form>
       </div>
     </div>
   </main>
 
-  <div id="toast">Changes saved successfully!</div>
+  <div id="authGate">
+    <div class="auth-card">
+      <h2 style="font-size:1.15rem;margin-bottom:0.35rem;">Studio Access Locked</h2>
+      <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:1rem;">Enter your Studio PIN to configure the robot and memory vault.</p>
+      <form onsubmit="submitPin(event)">
+        <div class="form-group">
+          <input class="form-control" type="password" id="pinInput" placeholder="Enter STUDIO_PIN" autofocus>
+        </div>
+        <div id="pinErr" style="color:var(--red);font-size:0.78rem;margin-bottom:0.6rem;min-height:1em;"></div>
+        <button type="submit" class="btn btn-cyan" style="width:100%;justify-content:center;">Unlock Studio</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast">Saved!</div>
 
   <script>
     let currentTab = 'memory';
     let memoryFiles = [];
-    let activeFile = 'MEMORY.md';
-    let providerData = {};
-
-    function switchTab(tabId) {
-      currentTab = tabId;
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-      
-      const idx = ['memory', 'providers', 'faces'].indexOf(tabId);
-      document.querySelectorAll('.tab-btn')[idx].classList.add('active');
-      document.getElementById('tab-' + tabId).classList.add('active');
-
-      if (tabId === 'memory') loadMemoryFiles();
-      if (tabId === 'providers') loadProviders();
-    }
+    let activeFile = 'AGENTS.md';
+    let settingsData = {};
+    let simHistory = [];
 
     function showToast(msg, isError = false) {
       const t = document.getElementById('toast');
       t.innerText = msg;
       t.style.borderColor = isError ? 'var(--red)' : 'var(--cyan)';
       t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 3200);
+      setTimeout(() => t.classList.remove('show'), 3000);
     }
 
-    // Markdown simple renderer
+    function switchTab(tabId) {
+      currentTab = tabId;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === 'tab-' + tabId));
+      if (tabId === 'memory') loadMemoryFiles();
+      if (tabId === 'robot' || tabId === 'brain' || tabId === 'faces') loadSettings();
+    }
+
+    async function checkAuth() {
+      const r = await fetch('/api/auth', { cache: 'no-store' });
+      const d = await r.json();
+      document.getElementById('logoutBtn').style.display = d.studioAuthRequired ? 'inline-flex' : 'none';
+      if (d.studioAuthRequired && !d.studioAuthed) {
+        document.getElementById('authGate').classList.add('show');
+        return false;
+      }
+      document.getElementById('authGate').classList.remove('show');
+      return true;
+    }
+
+    async function submitPin(e) {
+      e.preventDefault();
+      const pin = document.getElementById('pinInput').value;
+      const errEl = document.getElementById('pinErr');
+      errEl.innerText = '';
+      const r = await fetch('/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scope: 'studio', pin })
+      });
+      if (r.ok) {
+        document.getElementById('pinInput').value = '';
+        document.getElementById('authGate').classList.remove('show');
+        document.getElementById('logoutBtn').style.display = 'inline-flex';
+        await Promise.all([loadMemoryFiles(), loadSettings()]);
+      } else {
+        errEl.innerText = 'Incorrect PIN';
+      }
+    }
+
+    async function logoutStudio() {
+      await fetch('/api/auth', { method: 'DELETE' });
+      checkAuth();
+    }
+
     function renderMarkdown(md) {
-      if (!md) return '<p style="color: var(--text-dim);">No content</p>';
-      let html = md
+      if (!md) return '<p style="color: var(--text-dim);">Empty file</p>';
+      return md
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
         .replace(/^### (.*$)/gim, '<h3>$1</h3>')
         .replace(/^## (.*$)/gim, '<h2>$1</h2>')
@@ -700,240 +636,317 @@
         .replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>')
         .replace(/\n\n/gim, '<p></p>')
         .replace(/\n/gim, '<br>');
-      return html;
     }
 
     const editor = document.getElementById('markdownInput');
     const preview = document.getElementById('markdownPreview');
-    editor.addEventListener('input', () => {
-      preview.innerHTML = renderMarkdown(editor.value);
+    editor.addEventListener('input', () => { preview.innerHTML = renderMarkdown(editor.value); });
+    addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        saveActiveContext();
+      }
     });
 
-    // Memory API
     async function loadMemoryFiles() {
-      try {
-        const res = await fetch('/api/memory');
-        const data = await res.json();
-        memoryFiles = data.files || [];
-        renderFileList();
-        
-        const current = memoryFiles.find(f => f.path === activeFile) || memoryFiles[0];
-        if (current) selectMemoryFile(current.path, current.content);
-      } catch (e) {
-        showToast('Failed to load memory: ' + e, true);
-      }
+      const r = await fetch('/api/memory', { cache: 'no-store' });
+      if (r.status === 401) return checkAuth();
+      const d = await r.json();
+      memoryFiles = d.files || [];
+      if (d.configVersion) document.getElementById('versionBadge').innerText = 'v' + d.configVersion;
+      const cur = memoryFiles.find(f => f.path === activeFile) || memoryFiles[0];
+      if (cur) selectMemoryFile(cur.path, cur.content);
+      else renderFileList();
     }
 
     function renderFileList() {
-      const container = document.getElementById('fileList');
-      container.innerHTML = '';
+      const box = document.getElementById('fileList');
+      box.innerHTML = '';
       memoryFiles.forEach(f => {
         const div = document.createElement('div');
         div.className = 'file-item' + (f.path === activeFile ? ' active' : '');
         div.onclick = () => selectMemoryFile(f.path, f.content);
-        div.innerHTML = `
-          <span>📄 ${f.name}</span>
-          <span class="badge ${f.type === 'core' ? 'badge-cyan' : ''}">${f.type}</span>
-        `;
-        container.appendChild(div);
+        const badgeCls = f.type === 'identity' ? 'badge-purple' : f.type === 'core' ? 'badge-cyan' : '';
+        const delHtml = f.type === 'note'
+          ? `<button class="del-note-btn" title="Delete note" onclick="event.stopPropagation();deleteNote('${f.path}')">&times;</button>`
+          : '';
+        div.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.name}</span>
+          <span style="display:flex;align-items:center;gap:0.25rem;">
+            <span class="badge ${badgeCls}">${f.type}</span>${delHtml}
+          </span>`;
+        box.appendChild(div);
       });
     }
 
     function selectMemoryFile(filePath, content) {
       activeFile = filePath;
+      const meta = memoryFiles.find(f => f.path === filePath);
       document.getElementById('currentFileName').innerText = filePath;
-      document.getElementById('currentFileBadge').innerText = filePath === 'MEMORY.md' ? 'Core Memory' : 'Topic Note';
+      document.getElementById('currentFileBadge').innerText =
+        meta?.type === 'identity' ? 'Identity Prompt' : meta?.type === 'core' ? 'Core Memory' : 'Topic Note';
       editor.value = content || '';
       preview.innerHTML = renderMarkdown(editor.value);
       renderFileList();
     }
 
     async function saveCurrentMemory() {
-      try {
-        const res = await fetch('/api/memory', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ file: activeFile, content: editor.value })
-        });
-        const data = await res.json();
-        if (data.ok) {
-          showToast(`Saved ${activeFile} successfully!`);
-          const f = memoryFiles.find(item => item.path === activeFile);
-          if (f) f.content = editor.value;
-        } else {
-          showToast(data.error || 'Failed to save', true);
-        }
-      } catch (e) {
-        showToast('Error saving: ' + e, true);
+      const r = await fetch('/api/memory', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ file: activeFile, content: editor.value })
+      });
+      if (r.status === 401) return checkAuth();
+      const d = await r.json();
+      if (d.ok) {
+        const f = memoryFiles.find(x => x.path === activeFile);
+        if (f) f.content = editor.value;
+        if (d.configVersion) document.getElementById('versionBadge').innerText = 'v' + d.configVersion;
+        showToast(`Saved ${activeFile} live (v${d.configVersion})`);
+      } else {
+        showToast(d.error || 'Save failed', true);
       }
     }
 
-    function createNewNote() {
-      const name = prompt("Enter note name (e.g. projects.md or tech_stack):");
+    async function createNewNote() {
+      const name = prompt('Enter note filename (e.g. faq.md or product_info):');
       if (!name) return;
-      const cleanName = name.endsWith('.md') ? name : name + '.md';
-      const path = 'notes/' + cleanName;
-      memoryFiles.push({
-        name: cleanName,
-        path: path,
-        type: 'note',
-        content: `# ${cleanName.replace('.md', '')}\n\n- Add context here...`
+      const clean = name.trim().replace(/\.md$/i, '') + '.md';
+      const path = 'notes/' + clean;
+      const initial = `# ${clean.replace('.md', '')}\n\n- Add company facts or instructions here...\n`;
+      memoryFiles.push({ name: clean, path, type: 'note', content: initial });
+      selectMemoryFile(path, initial);
+      await saveCurrentMemory();
+    }
+
+    async function deleteNote(filePath) {
+      if (!confirm(`Delete ${filePath}?`)) return;
+      const r = await fetch('/api/memory', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ file: filePath })
       });
-      selectMemoryFile(path, `# ${cleanName.replace('.md', '')}\n\n- Add context here...`);
-      saveCurrentMemory();
+      const d = await r.json();
+      if (d.ok) {
+        if (activeFile === filePath) activeFile = 'AGENTS.md';
+        showToast(`Deleted ${filePath}`);
+        loadMemoryFiles();
+      } else {
+        showToast(d.error || 'Delete failed', true);
+      }
     }
 
     function insertTemplate() {
-      const section = prompt("Enter Section Title (e.g., Code Guidelines, Preferred Tools):");
-      if (!section) return;
-      editor.value += `\n\n## ${section}\n- Point 1...\n- Point 2...\n`;
+      const sec = prompt('Section title (e.g. Tone Rules, FAQs, Products):');
+      if (!sec) return;
+      editor.value += `\n\n## ${sec}\n- Point 1\n- Point 2\n`;
       preview.innerHTML = renderMarkdown(editor.value);
     }
 
-    // Providers API
-    async function loadProviders() {
-      try {
-        const res = await fetch('/api/settings');
-        providerData = await res.json();
-        renderProvidersGrid();
-      } catch (e) {
-        showToast('Failed to load settings: ' + e, true);
+    async function loadSettings() {
+      const r = await fetch('/api/settings', { cache: 'no-store' });
+      if (r.status === 401) return checkAuth();
+      const d = await r.json();
+      if (!d.ok) return;
+      settingsData = d.settings || {};
+      if (d.configVersion) document.getElementById('versionBadge').innerText = 'v' + d.configVersion;
+
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val ?? ''; };
+      const setChk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = Boolean(val); };
+
+      setVal('cfg_name', settingsData.name);
+      setVal('cfg_badge', settingsData.badge);
+      setVal('cfg_face', settingsData.face);
+      setChk('cfg_thinkingSound', settingsData.thinkingSound);
+      setChk('cfg_subtitles', settingsData.subtitles);
+      setVal('cfg_ttsEngine', settingsData.ttsEngine);
+      setVal('cfg_kokoroVoice', settingsData.kokoroVoice);
+      setVal('cfg_speed', settingsData.speed);
+      document.getElementById('speedVal').innerText = settingsData.speed || 1.0;
+      setVal('cfg_micMode', settingsData.micMode);
+      setVal('cfg_pttKey', settingsData.pttKey);
+      setVal('cfg_sttEngine', settingsData.sttEngine);
+      setVal('cfg_greeting', settingsData.greeting);
+      setVal('cfg_greetingOpenMic', settingsData.greetingOpenMic);
+      setVal('cfg_disciplineAppend', settingsData.disciplineAppend);
+      setVal('cfg_model', settingsData.model);
+      setVal('cfg_deepModel', settingsData.deepModel);
+      setVal('cfg_temperature', settingsData.temperature);
+      setVal('cfg_maxTokens', settingsData.maxTokens);
+      setVal('cfg_autoCompactTurns', settingsData.autoCompactTurns);
+      setChk('cfg_enableWebSearch', settingsData.enableWebSearch);
+      setChk('cfg_enableMemoryTools', settingsData.enableMemoryTools);
+
+      const face = settingsData.face || 'board';
+      document.getElementById('launchRobotBtn').href = `/faces/${face}/`;
+      document.querySelectorAll('.face-card').forEach(c => {
+        c.classList.toggle('is-default', c.dataset.face === face);
+      });
+
+      const env = d.envStatus || {};
+      const dsBadge = document.getElementById('dsEnvBadge');
+      dsBadge.innerText = env.deepseekConfigured ? 'Key Set in Env' : 'Missing Key';
+      dsBadge.className = 'badge ' + (env.deepseekConfigured ? 'badge-green' : 'badge-amber');
+
+      const stBadge = document.getElementById('storeModeBadge');
+      stBadge.innerText = env.storeMode || 'unknown';
+      stBadge.className = 'badge ' + (env.storeMode === 'upstash-redis' ? 'badge-green' : 'badge-amber');
+
+      document.getElementById('envChecklist').innerText =
+        `DeepSeek=${env.deepseekConfigured ? 'OK' : 'MISSING'} | GroqSTT=${env.groqConfigured ? 'OK' : 'Off'} | StudioPIN=${env.studioPinConfigured ? 'Locked' : 'Unset'} | Store=${env.storeMode}`;
+
+      const warnings = [];
+      if (!env.deepseekConfigured) warnings.push('DEEPSEEK_API_KEY env var is missing.');
+      if (!env.studioPinConfigured) warnings.push('STUDIO_PIN env var is not set (Studio is currently unlocked).');
+      if (env.storeMode === 'ephemeral-memory') warnings.push('Upstash Redis / Vercel KV not connected — edits reset on cold start.');
+      const banner = document.getElementById('envBanner');
+      if (warnings.length) {
+        banner.innerText = warnings.join('  •  ');
+        banner.style.display = 'block';
+      } else {
+        banner.style.display = 'none';
       }
     }
 
-    function renderProvidersGrid() {
-      const container = document.getElementById('providersGrid');
-      container.innerHTML = '';
-      const active = providerData.active_provider || 'ollama';
-      const providers = providerData.providers || {};
-
-      for (const [key, p] of Object.entries(providers)) {
-        const isCurrent = key === active;
-        const card = document.createElement('div');
-        card.className = 'provider-card' + (isCurrent ? ' active-provider' : '');
-        card.innerHTML = `
-          <div class="provider-header">
-            <div class="provider-title">${p.name || key}</div>
-            <button class="btn ${isCurrent ? 'btn-cyan' : 'btn-outline'}" style="font-size: 0.75rem; padding: 0.3rem 0.6rem;" onclick="activateProvider('${key}')">
-              ${isCurrent ? 'Active' : 'Select'}
-            </button>
-          </div>
-
-          <div class="form-group">
-            <label>Base URL Endpoint</label>
-            <input class="form-control" id="url_${key}" value="${p.base_url || ''}">
-          </div>
-
-          <div class="form-group">
-            <label>API Key (Saved locally in backtalk.json)</label>
-            <input class="form-control" type="password" id="key_${key}" placeholder="sk-... (Leave empty if local)" value="${p.api_key || ''}">
-          </div>
-
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
-            <div class="form-group">
-              <label>Fast / Default Model</label>
-              <input class="form-control" id="model_${key}" value="${p.model || ''}">
-            </div>
-            <div class="form-group">
-              <label>Deep Model</label>
-              <input class="form-control" id="deep_${key}" value="${p.deep_model || ''}">
-            </div>
-          </div>
-
-          <div class="card-footer">
-            <button class="btn btn-outline" style="font-size: 0.75rem; padding: 0.35rem 0.7rem;" onclick="testConnection('${key}')">
-              🔌 Test Ping
-            </button>
-            <span id="test_status_${key}" style="font-size: 0.75rem; color: var(--text-dim);"></span>
-          </div>
-        `;
-        container.appendChild(card);
-      }
-    }
-
-    function activateProvider(key) {
-      providerData.active_provider = key;
-      renderProvidersGrid();
-      showToast(`Selected ${key} as active provider. Click "Apply & Save" to commit.`);
-    }
-
-    async function testConnection(key) {
-      const statusEl = document.getElementById('test_status_' + key);
-      statusEl.innerText = "Pinging...";
-      statusEl.style.color = "var(--cyan)";
-
+    async function saveSettings() {
       const payload = {
-        base_url: document.getElementById('url_' + key).value,
-        api_key: document.getElementById('key_' + key).value,
-        model: document.getElementById('model_' + key).value
+        name: document.getElementById('cfg_name').value,
+        badge: document.getElementById('cfg_badge').value,
+        face: document.getElementById('cfg_face').value,
+        thinkingSound: document.getElementById('cfg_thinkingSound').checked,
+        subtitles: document.getElementById('cfg_subtitles').checked,
+        ttsEngine: document.getElementById('cfg_ttsEngine').value,
+        kokoroVoice: document.getElementById('cfg_kokoroVoice').value,
+        speed: Number(document.getElementById('cfg_speed').value),
+        micMode: document.getElementById('cfg_micMode').value,
+        pttKey: document.getElementById('cfg_pttKey').value,
+        sttEngine: document.getElementById('cfg_sttEngine').value,
+        greeting: document.getElementById('cfg_greeting').value,
+        greetingOpenMic: document.getElementById('cfg_greetingOpenMic').value,
+        disciplineAppend: document.getElementById('cfg_disciplineAppend').value,
+        model: document.getElementById('cfg_model').value,
+        deepModel: document.getElementById('cfg_deepModel').value,
+        temperature: Number(document.getElementById('cfg_temperature').value),
+        maxTokens: Number(document.getElementById('cfg_maxTokens').value),
+        autoCompactTurns: Number(document.getElementById('cfg_autoCompactTurns').value),
+        enableWebSearch: document.getElementById('cfg_enableWebSearch').checked,
+        enableMemoryTools: document.getElementById('cfg_enableMemoryTools').checked,
       };
-
-      try {
-        const res = await fetch('/api/test-connection', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (data.ok) {
-          statusEl.innerText = "✓ Online & Ready";
-          statusEl.style.color = "var(--green)";
-        } else {
-          statusEl.innerText = "✗ " + (data.error || "Failed");
-          statusEl.style.color = "var(--red)";
-        }
-      } catch (e) {
-        statusEl.innerText = "✗ Unreachable";
-        statusEl.style.color = "var(--red)";
+      const r = await fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (r.status === 401) return checkAuth();
+      const d = await r.json();
+      if (d.ok) {
+        showToast(`Pushed live config (v${d.configVersion})`);
+        loadSettings();
+      } else {
+        showToast(d.error || 'Failed to save', true);
       }
     }
 
-    async function saveProviderSettings() {
-      const providers = providerData.providers || {};
-      for (const key of Object.keys(providers)) {
-        if (document.getElementById('url_' + key)) {
-          providers[key].base_url = document.getElementById('url_' + key).value;
-          providers[key].api_key = document.getElementById('key_' + key).value;
-          providers[key].model = document.getElementById('model_' + key).value;
-          providers[key].deep_model = document.getElementById('deep_' + key).value;
+    async function testDeepSeek() {
+      const el = document.getElementById('dsPingStatus');
+      el.innerText = 'Pinging DeepSeek...';
+      el.style.color = 'var(--cyan)';
+      const r = await fetch('/api/test-connection', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: document.getElementById('cfg_model').value })
+      });
+      const d = await r.json();
+      if (d.ok) {
+        el.innerText = `Online (${d.latencyMs} ms)`;
+        el.style.color = 'var(--green)';
+      } else {
+        el.innerText = d.error || 'Failed';
+        el.style.color = 'var(--red)';
+      }
+    }
+
+    function previewVoice() {
+      if (!('speechSynthesis' in window)) return showToast('Browser SpeechSynthesis unavailable', true);
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(
+        `Hello, I am ${document.getElementById('cfg_name').value || 'June'}. Voice tuning preview.`
+      );
+      u.rate = Number(document.getElementById('cfg_speed').value) || 1.0;
+      speechSynthesis.speak(u);
+    }
+
+    function appendSim(role, text) {
+      const log = document.getElementById('simLog');
+      const div = document.createElement('div');
+      div.className = 'chat-msg ' + role;
+      div.innerHTML = `<b>${role === 'user' ? 'You' : 'June'}:</b> <span></span>`;
+      div.querySelector('span').textContent = text;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+      return div.querySelector('span');
+    }
+
+    function clearSimChat() {
+      simHistory = [];
+      document.getElementById('simLog').innerHTML = '';
+    }
+
+    async function sendSimChat(e) {
+      e.preventDefault();
+      const inp = document.getElementById('simInput');
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = '';
+      appendSim('user', text);
+      simHistory.push({ role: 'user', content: text });
+      const span = appendSim('assistant', '...');
+      let reply = '';
+      const resp = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: simHistory, mode: 'fast' })
+      });
+      if (!resp.ok || !resp.body) {
+        span.textContent = 'Error HTTP ' + resp.status;
+        return;
+      }
+      const reader = resp.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '';
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        const frames = buf.split('\n\n');
+        buf = frames.pop() || '';
+        for (const f of frames) {
+          const evLine = f.split('\n').find(l => l.startsWith('event:'));
+          const dtLine = f.split('\n').find(l => l.startsWith('data:'));
+          if (!evLine || !dtLine) continue;
+          const ev = evLine.slice(6).trim();
+          const data = JSON.parse(dtLine.slice(5).trim());
+          if (ev === 'delta') {
+            reply += data.text || '';
+            span.textContent = reply;
+          } else if (ev === 'error') {
+            span.textContent = 'Error: ' + data.message;
+          }
         }
       }
-
-      const payload = {
-        active_provider: providerData.active_provider,
-        providers: providers
-      };
-
-      try {
-        const res = await fetch('/api/settings', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (data.ok) {
-          showToast(`LLM Settings saved! Active: ${providerData.active_provider}`);
-          loadProviders();
-        } else {
-          showToast(data.error || 'Failed to save', true);
-        }
-      } catch (e) {
-        showToast('Error saving: ' + e, true);
-      }
+      if (reply) simHistory.push({ role: 'assistant', content: reply });
     }
 
     function saveActiveContext() {
-      if (currentTab === 'memory') {
-        saveCurrentMemory();
-      } else if (currentTab === 'providers') {
-        saveProviderSettings();
-      } else {
-        showToast('All set!');
-      }
+      if (currentTab === 'memory') return saveCurrentMemory();
+      if (currentTab === 'robot' || currentTab === 'brain') return saveSettings();
+      showToast('All changes saved');
     }
 
-    // Initial load
-    loadMemoryFiles();
+    (async () => {
+      if (await checkAuth()) {
+        await Promise.all([loadMemoryFiles(), loadSettings()]);
+      }
+    })();
   </script>
 </body>
 </html>

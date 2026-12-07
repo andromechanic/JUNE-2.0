@@ -1,0 +1,15 @@
+backtalk/
+models/
+*.bat
+*.zip
+*.log
+.venv/
+__pycache__/
+ai-visualizer/server.py
+ai-visualizer/run.bat
+ai-visualizer/ai-visualizer.json
+ai-visualizer/ai-visualizer.json.example
+ai-visualizer/README.md
+ai-visualizer/TROUBLESHOOTING.md
+tests/
+dev-server.mjs

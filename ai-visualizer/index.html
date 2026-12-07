@@ -63,7 +63,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <div class="corner bl"></div><div class="corner br"></div>
 
 <h1 id="title">AI-VISUALIZER</h1>
-<div id="sub">PICK YOUR AGENT'S FACE - <b id="who">JUNE</b></div>
+<div id="sub">PICK YOUR AGENT'S FACE - <b id="who">JUNE</b> · <a href="/studio" style="color:var(--amber);text-decoration:none;border-bottom:1px solid currentColor;">OPEN STUDIO</a></div>
 <div id="cards"></div>
 <div id="foot">
   Every face rides the same signal bus, so switching faces is just picking a different page.<br>
@@ -81,11 +81,12 @@ const FALLBACK=[
   {id:"neural",title:"Neural Core",tagline:"A constellation brain: nine labeled color islands, a white crescent, traveling thought-pulses."},
 ];
 let deflt="board";
-AV.init({sound:false});
+AV.init({sound:false, voice:false});
 AV.ready(a=>{
   document.getElementById("who").textContent=a.name.toUpperCase();
   const faces=(a.faces&&a.faces.length)?a.faces:FALLBACK;
-  fetch("/config",{cache:"no-store"}).then(r=>r.json())
+  fetch("/api/runtime-config",{cache:"no-store"})
+    .then(r=>r.ok?r.json():fetch("/config",{cache:"no-store"}).then(x=>x.json()))
     .then(c=>{deflt=c.face||"board";render(faces)})
     .catch(()=>render(faces));
 });

@@ -39,6 +39,10 @@ uv.lock
 *.json.*.bak
 *.json.bak
 *.zip
+.env
+.env.*
+.june-cloud-state.json
+node_modules/
 
 # Local configs (created at setup)
 backtalk.json

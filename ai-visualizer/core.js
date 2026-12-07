@@ -93,11 +93,22 @@ const AV = (() => {
   /* ------------------------------ bus polling ------------------------------ */
   let raw = { state: "idle", level: 0, samples: null, alert: false,
               loading: false };
+  let externalBus = false;
+  let pollId = null;
+
+  A.applyConfig = applyConfig;
+  A.setLiveBus = (frame) => {
+    externalBus = true;
+    if (pollId) { clearInterval(pollId); pollId = null; }
+    raw = Object.assign({ state: "idle", level: 0, samples: null, alert: false, loading: false }, frame || {});
+  };
+
   if (!DEMO) {
-    setInterval(async () => {
+    pollId = setInterval(async () => {
+      if (externalBus) return;
       try {
         const r = await fetch("/state", { cache: "no-store" });
-        raw = await r.json();
+        if (r.ok) raw = await r.json();
       } catch (e) { /* server gone: hold last state */ }
     }, 120);
   }
@@ -232,10 +243,10 @@ const AV = (() => {
     sndBtn.title = "thinking sound on/off";
 
     const studioBtn = document.createElement("a");
-    studioBtn.href = "/dashboard";
+    studioBtn.href = "/studio";
     studioBtn.target = "_blank";
-    studioBtn.textContent = "🧠 STUDIO";
-    studioBtn.title = "Open June Studio (Memory & Providers)";
+    studioBtn.textContent = "STUDIO";
+    studioBtn.title = "Open June Studio (Real-Time Robot Tuning & Memory)";
     studioBtn.style.cssText =
       "position:fixed;right:16px;bottom:14px;z-index:50;" +
       "font:600 11px/1 'Inter',-apple-system,sans-serif;letter-spacing:.08em;" +
@@ -317,8 +328,17 @@ const AV = (() => {
     if (DEMO) {
       applyConfig({ name: Q.get("name") || "JUNE" });
     } else {
-      fetch("/config", { cache: "no-store" })
-        .then(r => r.json()).then(applyConfig)
+      fetch("/api/runtime-config", { cache: "no-store" })
+        .then(r => r.ok ? r.json() : fetch("/config", { cache: "no-store" }).then(x => x.json()))
+        .then(cfg => {
+          applyConfig(cfg);
+          if (opts.voice !== false && location.pathname.includes("/faces/")) {
+            const s = document.createElement("script");
+            s.type = "module";
+            s.src = new URL("voice-client.js", ROOT).href;
+            document.head.appendChild(s);
+          }
+        })
         .catch(() => applyConfig({}));
     }
     return A;

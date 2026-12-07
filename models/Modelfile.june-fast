@@ -1,0 +1,5 @@
+FROM lfm3:1.7b
+PARAMETER temperature 0.1
+PARAMETER top_k 50
+PARAMETER repeat_penalty 1.1
+PARAMETER num_ctx 4096

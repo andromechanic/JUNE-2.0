@@ -1,0 +1,47 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python caches and bytecode
+__pycache__/
+*/__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+.venv/
+*/.venv/
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Python packaging & builds
+*.egg-info/
+*/.egg-info/
+dist/
+build/
+*.egg
+
+# Runtime voice bus & logs
+logs/
+*/logs/
+*.log
+.voice_*
+*/.voice_*
+
+# Environment & local state
+.python-version
+uv.lock
+*.json.*.bak
+*.json.bak
+*.zip
+
+# Local configs (created at setup)
+backtalk.json
+*/backtalk.json
+ai-visualizer.json
+*/ai-visualizer.json

@@ -1,0 +1,27 @@
+{
+  "agent_dir": "d:/Personal/Projects/AI Trials/J.U.N.E",
+  "name": "June",
+  "active_provider": "ollama",
+  "providers": {
+    "ollama": {
+      "name": "Ollama (Local)",
+      "base_url": "http://localhost:11434/v1",
+      "api_key": "ollama",
+      "model": "llama3.2:latest",
+      "deep_model": "qwen2.5:7b"
+    },
+    "deepseek": {
+      "name": "DeepSeek",
+      "base_url": "https://api.deepseek.com/v1",
+      "api_key": "sk-...",
+      "model": "deepseek-flash",
+      "deep_model": "deepseek-flash"
+    }
+  },
+  "ptt_key": "home",
+  "voice": "bm_lewis",
+  "stt_model": "small.en",
+  "stt_device": "cpu",
+  "mic_mode": "open"
+}
+

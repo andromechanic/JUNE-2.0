@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>June — Control Studio & Persistent Memory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --bg-surface: #111827;
+      --bg-card: rgba(22, 30, 46, 0.7);
+      --bg-card-hover: rgba(30, 41, 59, 0.8);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-accent: rgba(0, 240, 255, 0.3);
+      --cyan: #00f0ff;
+      --cyan-dim: rgba(0, 240, 255, 0.15);
+      --cyan-glow: rgba(0, 240, 255, 0.4);
+      --purple: #a855f7;
+      --green: #10b981;
+      --red: #ef4444;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --text-dim: #6b7280;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-image: 
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(0, 240, 255, 0.07), transparent),
+        radial-gradient(circle at 90% 80%, rgba(168, 85, 247, 0.05), transparent);
+      background-attachment: fixed;
+    }
+
+    header {
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 15, 23, 0.85);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #00f0ff, #3b82f6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #050b14;
+      box-shadow: 0 0 20px var(--cyan-glow);
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .brand-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 0.3rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      padding: 0.5rem 1.1rem;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn.active {
+      background: var(--cyan-dim);
+      color: var(--cyan);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.2);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .btn {
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+
+    .btn-cyan {
+      background: var(--cyan);
+      color: #070d19;
+      box-shadow: 0 0 16px var(--cyan-glow);
+    }
+
+    .btn-cyan:hover {
+      filter: brightness(1.1);
+      box-shadow: 0 0 24px var(--cyan);
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    main {
+      flex: 1;
+      padding: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.25s ease forwards;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Studio / Memory Layout */
+    .memory-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 1.5rem;
+      height: calc(100vh - 170px);
+      min-height: 600px;
+    }
+
+    .sidebar-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      backdrop-filter: blur(16px);
+    }
+
+    .sidebar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-header h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    .file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .file-item {
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      transition: all 0.15s;
+    }
+
+    .file-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+    }
+
+    .file-item.active {
+      background: var(--cyan-dim);
+      border-color: var(--border-accent);
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-dim);
+      font-weight: 500;
+    }
+
+    .badge-cyan {
+      background: var(--cyan-dim);
+      color: var(--cyan);
+    }
+
+    .editor-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      backdrop-filter: blur(16px);
+    }
+
+    .editor-toolbar {
+      padding: 0.85rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .file-info {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .file-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .editor-workspace {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .editor-pane {
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+    }
+
+    .pane-header {
+      padding: 0.4rem 1rem;
+      background: rgba(0, 0, 0, 0.15);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+      border-bottom: 1px solid var(--border);
+    }
+
+    textarea#markdownInput {
+      flex: 1;
+      background: transparent;
+      border: none;
+      padding: 1.25rem;
+      color: #e5e7eb;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      resize: none;
+      outline: none;
+    }
+
+    .preview-pane {
+      padding: 1.25rem;
+      overflow-y: auto;
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: #d1d5db;
+    }
+
+    .preview-pane h1, .preview-pane h2, .preview-pane h3 {
+      color: #fff;
+      margin-top: 1.25rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .preview-pane h1:first-child { margin-top: 0; }
+    .preview-pane h1 { font-size: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; }
+    .preview-pane h2 { font-size: 1.25rem; color: var(--cyan); }
+    .preview-pane h3 { font-size: 1.05rem; }
+    .preview-pane p { margin-bottom: 0.85rem; }
+    .preview-pane ul { margin-left: 1.25rem; margin-bottom: 0.85rem; }
+    .preview-pane li { margin-bottom: 0.35rem; }
+    .preview-pane code {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 0.2rem 0.4rem;
+      border-radius: 4px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.82rem;
+      color: var(--cyan);
+    }
+
+    /* Providers Layout */
+    .providers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1rem;
+    }
+
+    .provider-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .provider-card:hover {
+      border-color: rgba(255, 255, 255, 0.15);
+      background: var(--bg-card-hover);
+    }
+
+    .provider-card.active-provider {
+      border-color: var(--cyan);
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.15);
+    }
+
+    .provider-card.active-provider::before {
+      content: "ACTIVE BRAIN";
+      position: absolute;
+      top: -10px;
+      right: 18px;
+      background: var(--cyan);
+      color: #070d19;
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+    }
+
+    .provider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .provider-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .form-group label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .form-control {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 0.6rem 0.8rem;
+      color: var(--text);
+      font-size: 0.85rem;
+      font-family: 'Fira Code', monospace;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-control:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 8px rgba(0, 240, 255, 0.2);
+    }
+
+    .card-footer {
+      margin-top: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Face Switcher Grid */
+    .faces-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1.25rem;
+    }
+
+    .face-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: var(--text);
+      transition: all 0.2s;
+    }
+
+    .face-card:hover {
+      border-color: var(--cyan);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(0, 240, 255, 0.12);
+    }
+
+    .face-preview-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      background: rgba(0, 240, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      border: 1px solid var(--border);
+    }
+
+    /* Toast notification */
+    #toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.75rem 1.25rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-icon">J</div>
+      <div>
+        <div class="brand-title">JUNE <span class="badge badge-cyan">STUDIO</span></div>
+        <div class="brand-subtitle">Control Center & Persistent Memory</div>
+      </div>
+    </div>
+
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="switchTab('memory')">🧠 Persistent Memory</button>
+      <button class="tab-btn" onclick="switchTab('providers')">⚡ LLM Providers & Keys</button>
+      <button class="tab-btn" onclick="switchTab('faces')">🎭 Visualizer Faces</button>
+    </div>
+
+    <div class="header-actions">
+      <a href="/faces/board/" class="btn btn-outline" target="_blank">Open Face ↗</a>
+      <button class="btn btn-cyan" onclick="saveActiveContext()">Save Changes</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: PERSISTENT MEMORY -->
+    <div id="tab-memory" class="tab-content active">
+      <div class="memory-layout">
+        <div class="sidebar-card">
+          <div class="sidebar-header">
+            <h3>Memory Vault</h3>
+            <button class="btn btn-outline" style="padding: 0.25rem 0.6rem; font-size: 0.75rem;" onclick="createNewNote()">+ Note</button>
+          </div>
+          <div class="file-list" id="fileList">
+            <!-- Rendered by JS -->
+          </div>
+          <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border); font-size: 0.75rem; color: var(--text-dim);">
+            Active memories are automatically loaded into June's working prompt.
+          </div>
+        </div>
+
+        <div class="editor-container">
+          <div class="editor-toolbar">
+            <div class="file-info">
+              <span class="file-title" id="currentFileName">MEMORY.md</span>
+              <span class="badge badge-cyan" id="currentFileBadge">Core Memory</span>
+            </div>
+            <div style="display: flex; gap: 0.5rem;">
+              <button class="btn btn-outline" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;" onclick="insertTemplate()">Insert Section</button>
+              <button class="btn btn-cyan" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;" onclick="saveCurrentMemory()">Save Memory</button>
+            </div>
+          </div>
+
+          <div class="editor-workspace">
+            <div class="editor-pane">
+              <div class="pane-header">Markdown Editor (Raw)</div>
+              <textarea id="markdownInput" spellcheck="false" placeholder="Enter persistent memories, facts, preferences..."></textarea>
+            </div>
+            <div class="editor-pane" style="border-right: none;">
+              <div class="pane-header">Live Formatted Preview</div>
+              <div class="preview-pane" id="markdownPreview"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: LLM PROVIDERS -->
+    <div id="tab-providers" class="tab-content">
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem;">
+        <div>
+          <h2 style="font-size: 1.35rem; font-weight: 700;">LLM Brain Endpoints</h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.25rem;">
+            Configure local Ollama or DeepSeek with your personal API key.
+          </p>
+        </div>
+        <button class="btn btn-cyan" onclick="saveProviderSettings()">Apply & Save Providers</button>
+      </div>
+
+      <div class="providers-grid" id="providersGrid">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+
+    <!-- TAB 3: FACES -->
+    <div id="tab-faces" class="tab-content">
+      <div style="margin-bottom: 1.5rem;">
+        <h2 style="font-size: 1.35rem; font-weight: 700;">June's Visualizer Faces</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.25rem;">
+          Pick your preferred living visualizer face. Each reacts to June's state (idle, listening, thinking, speaking) in real-time.
+        </p>
+      </div>
+
+      <div class="faces-grid">
+        <a href="/faces/board/" class="face-card" target="_blank">
+          <div class="face-preview-icon">🔳</div>
+          <h3 style="font-weight: 600;">Circuit Board</h3>
+          <p style="font-size: 0.82rem; color: var(--text-muted);">The flagship sci-fi circuit terminal with VU audio meters.</p>
+        </a>
+
+        <a href="/faces/neural/" class="face-card" target="_blank">
+          <div class="face-preview-icon">🕸️</div>
+          <h3 style="font-weight: 600;">Neural Core</h3>
+          <p style="font-size: 0.82rem; color: var(--text-muted);">Complex particle graph that pulses with cognitive thoughts.</p>
+        </a>
+
+        <a href="/faces/radial/" class="face-card" target="_blank">
+          <div class="face-preview-icon">🌀</div>
+          <h3 style="font-weight: 600;">Radial Pulse</h3>
+          <p style="font-size: 0.82rem; color: var(--text-muted);">Minimal, luminous circular reactor waveform.</p>
+        </a>
+
+        <a href="/faces/rain/" class="face-card" target="_blank">
+          <div class="face-preview-icon">🌧️</div>
+          <h3 style="font-weight: 600;">Digital Rain</h3>
+          <p style="font-size: 0.82rem; color: var(--text-muted);">Retro matrix code rain that reveals June's face during speech.</p>
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast">Changes saved successfully!</div>
+
+  <script>
+    let currentTab = 'memory';
+    let memoryFiles = [];
+    let activeFile = 'MEMORY.md';
+    let providerData = {};
+
+    function switchTab(tabId) {
+      currentTab = tabId;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      
+      const idx = ['memory', 'providers', 'faces'].indexOf(tabId);
+      document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+      document.getElementById('tab-' + tabId).classList.add('active');
+
+      if (tabId === 'memory') loadMemoryFiles();
+      if (tabId === 'providers') loadProviders();
+    }
+
+    function showToast(msg, isError = false) {
+      const t = document.getElementById('toast');
+      t.innerText = msg;
+      t.style.borderColor = isError ? 'var(--red)' : 'var(--cyan)';
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3200);
+    }
+
+    // Markdown simple renderer
+    function renderMarkdown(md) {
+      if (!md) return '<p style="color: var(--text-dim);">No content</p>';
+      let html = md
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/^### (.*$)/gim, '<h3>$1</h3>')
+        .replace(/^## (.*$)/gim, '<h2>$1</h2>')
+        .replace(/^# (.*$)/gim, '<h1>$1</h1>')
+        .replace(/^\s*-\s+(.*$)/gim, '<li>$1</li>')
+        .replace(/`([^`]+)`/gim, '<code>$1</code>')
+        .replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>')
+        .replace(/\n\n/gim, '<p></p>')
+        .replace(/\n/gim, '<br>');
+      return html;
+    }
+
+    const editor = document.getElementById('markdownInput');
+    const preview = document.getElementById('markdownPreview');
+    editor.addEventListener('input', () => {
+      preview.innerHTML = renderMarkdown(editor.value);
+    });
+
+    // Memory API
+    async function loadMemoryFiles() {
+      try {
+        const res = await fetch('/api/memory');
+        const data = await res.json();
+        memoryFiles = data.files || [];
+        renderFileList();
+        
+        const current = memoryFiles.find(f => f.path === activeFile) || memoryFiles[0];
+        if (current) selectMemoryFile(current.path, current.content);
+      } catch (e) {
+        showToast('Failed to load memory: ' + e, true);
+      }
+    }
+
+    function renderFileList() {
+      const container = document.getElementById('fileList');
+      container.innerHTML = '';
+      memoryFiles.forEach(f => {
+        const div = document.createElement('div');
+        div.className = 'file-item' + (f.path === activeFile ? ' active' : '');
+        div.onclick = () => selectMemoryFile(f.path, f.content);
+        div.innerHTML = `
+          <span>📄 ${f.name}</span>
+          <span class="badge ${f.type === 'core' ? 'badge-cyan' : ''}">${f.type}</span>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function selectMemoryFile(filePath, content) {
+      activeFile = filePath;
+      document.getElementById('currentFileName').innerText = filePath;
+      document.getElementById('currentFileBadge').innerText = filePath === 'MEMORY.md' ? 'Core Memory' : 'Topic Note';
+      editor.value = content || '';
+      preview.innerHTML = renderMarkdown(editor.value);
+      renderFileList();
+    }
+
+    async function saveCurrentMemory() {
+      try {
+        const res = await fetch('/api/memory', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ file: activeFile, content: editor.value })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          showToast(`Saved ${activeFile} successfully!`);
+          const f = memoryFiles.find(item => item.path === activeFile);
+          if (f) f.content = editor.value;
+        } else {
+          showToast(data.error || 'Failed to save', true);
+        }
+      } catch (e) {
+        showToast('Error saving: ' + e, true);
+      }
+    }
+
+    function createNewNote() {
+      const name = prompt("Enter note name (e.g. projects.md or tech_stack):");
+      if (!name) return;
+      const cleanName = name.endsWith('.md') ? name : name + '.md';
+      const path = 'notes/' + cleanName;
+      memoryFiles.push({
+        name: cleanName,
+        path: path,
+        type: 'note',
+        content: `# ${cleanName.replace('.md', '')}\n\n- Add context here...`
+      });
+      selectMemoryFile(path, `# ${cleanName.replace('.md', '')}\n\n- Add context here...`);
+      saveCurrentMemory();
+    }
+
+    function insertTemplate() {
+      const section = prompt("Enter Section Title (e.g., Code Guidelines, Preferred Tools):");
+      if (!section) return;
+      editor.value += `\n\n## ${section}\n- Point 1...\n- Point 2...\n`;
+      preview.innerHTML = renderMarkdown(editor.value);
+    }
+
+    // Providers API
+    async function loadProviders() {
+      try {
+        const res = await fetch('/api/settings');
+        providerData = await res.json();
+        renderProvidersGrid();
+      } catch (e) {
+        showToast('Failed to load settings: ' + e, true);
+      }
+    }
+
+    function renderProvidersGrid() {
+      const container = document.getElementById('providersGrid');
+      container.innerHTML = '';
+      const active = providerData.active_provider || 'ollama';
+      const providers = providerData.providers || {};
+
+      for (const [key, p] of Object.entries(providers)) {
+        const isCurrent = key === active;
+        const card = document.createElement('div');
+        card.className = 'provider-card' + (isCurrent ? ' active-provider' : '');
+        card.innerHTML = `
+          <div class="provider-header">
+            <div class="provider-title">${p.name || key}</div>
+            <button class="btn ${isCurrent ? 'btn-cyan' : 'btn-outline'}" style="font-size: 0.75rem; padding: 0.3rem 0.6rem;" onclick="activateProvider('${key}')">
+              ${isCurrent ? 'Active' : 'Select'}
+            </button>
+          </div>
+
+          <div class="form-group">
+            <label>Base URL Endpoint</label>
+            <input class="form-control" id="url_${key}" value="${p.base_url || ''}">
+          </div>
+
+          <div class="form-group">
+            <label>API Key (Saved locally in backtalk.json)</label>
+            <input class="form-control" type="password" id="key_${key}" placeholder="sk-... (Leave empty if local)" value="${p.api_key || ''}">
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+            <div class="form-group">
+              <label>Fast / Default Model</label>
+              <input class="form-control" id="model_${key}" value="${p.model || ''}">
+            </div>
+            <div class="form-group">
+              <label>Deep Model</label>
+              <input class="form-control" id="deep_${key}" value="${p.deep_model || ''}">
+            </div>
+          </div>
+
+          <div class="card-footer">
+            <button class="btn btn-outline" style="font-size: 0.75rem; padding: 0.35rem 0.7rem;" onclick="testConnection('${key}')">
+              🔌 Test Ping
+            </button>
+            <span id="test_status_${key}" style="font-size: 0.75rem; color: var(--text-dim);"></span>
+          </div>
+        `;
+        container.appendChild(card);
+      }
+    }
+
+    function activateProvider(key) {
+      providerData.active_provider = key;
+      renderProvidersGrid();
+      showToast(`Selected ${key} as active provider. Click "Apply & Save" to commit.`);
+    }
+
+    async function testConnection(key) {
+      const statusEl = document.getElementById('test_status_' + key);
+      statusEl.innerText = "Pinging...";
+      statusEl.style.color = "var(--cyan)";
+
+      const payload = {
+        base_url: document.getElementById('url_' + key).value,
+        api_key: document.getElementById('key_' + key).value,
+        model: document.getElementById('model_' + key).value
+      };
+
+      try {
+        const res = await fetch('/api/test-connection', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.ok) {
+          statusEl.innerText = "✓ Online & Ready";
+          statusEl.style.color = "var(--green)";
+        } else {
+          statusEl.innerText = "✗ " + (data.error || "Failed");
+          statusEl.style.color = "var(--red)";
+        }
+      } catch (e) {
+        statusEl.innerText = "✗ Unreachable";
+        statusEl.style.color = "var(--red)";
+      }
+    }
+
+    async function saveProviderSettings() {
+      const providers = providerData.providers || {};
+      for (const key of Object.keys(providers)) {
+        if (document.getElementById('url_' + key)) {
+          providers[key].base_url = document.getElementById('url_' + key).value;
+          providers[key].api_key = document.getElementById('key_' + key).value;
+          providers[key].model = document.getElementById('model_' + key).value;
+          providers[key].deep_model = document.getElementById('deep_' + key).value;
+        }
+      }
+
+      const payload = {
+        active_provider: providerData.active_provider,
+        providers: providers
+      };
+
+      try {
+        const res = await fetch('/api/settings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.ok) {
+          showToast(`LLM Settings saved! Active: ${providerData.active_provider}`);
+          loadProviders();
+        } else {
+          showToast(data.error || 'Failed to save', true);
+        }
+      } catch (e) {
+        showToast('Error saving: ' + e, true);
+      }
+    }
+
+    function saveActiveContext() {
+      if (currentTab === 'memory') {
+        saveCurrentMemory();
+      } else if (currentTab === 'providers') {
+        saveProviderSettings();
+      } else {
+        showToast('All set!');
+      }
+    }
+
+    // Initial load
+    loadMemoryFiles();
+  </script>
+</body>
+</html>
